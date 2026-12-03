@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head><script>
+    (function() {
+      var orig = { rs: history.replaceState, ps: history.pushState };
+      var pageOrigin = "https://cdn.jsdelivr.net";
+      history.replaceState = function() {
+        try { return orig.rs.apply(history, arguments); } catch(e) {}
+      };
+      history.pushState = function() {
+        try { return orig.ps.apply(history, arguments); } catch(e) {}
+      };
+      var canNavigate = false;
+      try {
+        canNavigate = window.parent && window.parent !== window && typeof window.parent.navigateFrame === 'function';
+      } catch (e) {}
+      if (canNavigate && window.navigation && navigation.addEventListener) {
+        navigation.addEventListener('navigate', function(event) {
+          if (!event.cancelable || event.hashChange || event.downloadRequest) return;
+          if (event.destination.sameDocument) return;
+          var url;
+          try { url = new URL(event.destination.url); } catch (e) { return; }
+          if (!/^https?:$/.test(url.protocol) || url.origin !== pageOrigin) return;
+          event.preventDefault();
+          try { window.parent.navigateFrame(url.href); } catch (e) {}
+        });
+      }
+    })();
+  </script>
+    <style>
+      html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; height: 100% !important; overflow: auto !important; }
+      body > * { max-width: 100% !important; }
+    </style>
+	<base href="https://cdn.jsdelivr.net/gh/isaidgg5/cheesium@bd9faa9a79d2e4f4fe30d6b3e88edcdac7496379/fnaf2/">
+    <link rel="stylesheet" type="text/css" href="style.css"/>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, target-densitydpi=device-dpi" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="HandheldFriendly" content="true" />
+    <title>Five Nights at Freddy's 2</title>
+</head>
+
+<body>
+    <div style="display: inline-block; -webkit-user-select: none; text-align: left">
+        <canvas id="MMFCanvas" width="1280" height="720"> Your browser does not support Canvas, Please try again. </canvas>
+    </div>
+    <div id="progress-container">
+        <div style="margin-bottom: 6px;">Downloading... <span id="download-text">0%</span></div>
+        <div style="width: 100%; background: #444; border-radius: 6px; overflow: hidden;">
+            <div id="download-bar" style="height: 10px; background: #3b82f6; width: 0%; transition: width 0.2s;"></div>
+        </div>
+        <div style="margin: 12px 0 6px;">Extracting... <span id="extract-text">0%</span></div>
+        <div style="width: 100%; background: #444; border-radius: 6px; overflow: hidden;">
+            <div id="extract-bar" style="height: 10px; background: #10b981; width: 0%; transition: width 0.2s;"></div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/isaidgg5/cheesium@latest/fnaf2/main.js?v=20261027"></script>
+</body>
+
+</html>
